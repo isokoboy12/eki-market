@@ -1,0 +1,45 @@
+# fastlane/Fastfile
+default_platform(:ios)
+
+platform :ios do
+  desc "Push to App Store"
+  lane :deploy do
+    # Increment build number
+    increment_build_number
+
+    # Build and upload
+    build_app(scheme: "Runner")
+    upload_to_app_store(
+      submit_for_review: true,
+      automatic_release: true
+    )
+  end
+
+  desc "Run tests"
+  lane :test do
+    flutter_run
+  end
+
+  desc "Build for development"
+  lane :dev do
+    build_app(scheme: "Runner", configuration: "Debug")
+  end
+end
+
+platform :android do
+  desc "Push to Google Play (Internal Testing)"
+  lane :deploy_internal do
+    build_gradle(task: "assembleRelease")
+    upload_to_play_store(
+      track: "internal"
+    )
+  end
+
+  desc "Push to Google Play (Production)"
+  lane :deploy do
+    build_gradle(task: "bundleRelease")
+    upload_to_play_store(
+      track: "production"
+    )
+  end
+end

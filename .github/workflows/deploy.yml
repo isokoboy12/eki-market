@@ -1,0 +1,63 @@
+name: Deploy to App Stores
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Platform to deploy (all, ios, android)'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - ios
+          - android
+
+env:
+  FLUTTER_VERSION: '3.24.0'
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        channel: 'stable'
+
+    - name: Install dependencies
+      run: flutter pub get
+
+    - name: Build iOS
+      if: contains(fromJSON('["main", "all"]'), github.ref_name) && inputs.platform == 'all' || inputs.platform == 'ios'
+      env:
+        MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+        APPSTORE_CONNECT_KEY_ID: ${{ secrets.APPSTORE_CONNECT_KEY_ID }}
+        APPSTORE_CONNECT_ISSUER_ID: ${{ secrets.APPSTORE_CONNECT_ISSUER_ID }}
+      run: |
+        cd ios
+        # Use fastlane match for code signing
+        bundle install
+        bundle exec fastlane ios deploy
+
+    - name: Build Android
+      if: contains(fromJSON('["main", "all"]'), github.ref_name) && inputs.platform == 'all' || inputs.platform == 'android'
+      uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: 30
+        target: default
+        arch: x86_64
+        script: |
+          flutter build appbundle --release
+          fastlane android deploy_production
+
+    - name: Notify success
+      run: |
+        echo "✅ Deployment successful!"

@@ -1,0 +1,16 @@
+# fastlane/Appfile
+
+# Apple Developer credentials
+app_identifier("com.eki.market")
+apple_id("info@8pm.ng")
+
+# App Store Connect API Key credentials
+key_id("LL3F5F7RBM")
+issuer_id("eeef922f-ef4d-4abb-8504-f5f5bd9194a9")
+key_filepath("./fastlane/AuthKey_LL3F5F7RBM.p8")
+
+# Team ID
+team_id("KMB85UYJS9")
+
+# For Google Play
+json_key_file("./fastlane/PlayStoreServiceAccountKey.json")
